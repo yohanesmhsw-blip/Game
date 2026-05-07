@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive CSS Cyber World</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0d1b2a, #000814);
+      height: 100vh;
+      color: white;
+    }
+
+    .world {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ================= BACKGROUND ================= */
+
+    .grid {
+      position: absolute;
+      width: 300%;
+      height: 300%;
+      background-image:
+        linear-gradient(rgba(0,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,0.08) 1px, transparent 1px);
+      background-size: 80px 80px;
+      transform: rotateX(70deg);
+      animation: moveGrid 12s linear infinite;
+      top: -120%;
+      left: -100%;
+    }
+
+    @keyframes moveGrid {
+      from {
+        transform: rotateX(70deg) translateY(0);
+      }
+      to {
+        transform: rotateX(70deg) translateY(400px);
+      }
+    }
+
+    .stars {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from {
+        opacity: 0.2;
+        transform: scale(1);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1.8);
+      }
+    }
+
+    /* ================= PLAYER ================= */
+
+    .player {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #00ffff, #0077ff);
+      box-shadow:
+        0 0 15px #00ffff,
+        0 0 40px #00ffff,
+        inset 0 0 20px rgba(255,255,255,0.3);
+      transition: transform 0.1s linear;
+      z-index: 10;
+    }
+
+    .player::before,
+    .player::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+      top: 18px;
+      box-shadow: 0 0 10px white;
+    }
+
+    .player::before {
+      left: 15px;
+    }
+
+    .player::after {
+      right: 15px;
+    }
+
+    /* ================= PARTICLES ================= */
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: explode 1s linear forwards;
+    }
+
+    @keyframes explode {
+      from {
+        transform: scale(1);
+        opacity: 1;
+      }
+      to {
+        transform: translate(var(--x), var(--y)) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* ================= ENEMIES ================= */
+
+    .enemy {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, #ff004c, #ff9900);
+      box-shadow: 0 0 20px #ff004c;
+      animation: pulse 1.5s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from {
+        transform: scale(1);
+      }
+      to {
+        transform: scale(1.2);
+      }
+    }
+
+    /* ================= UI ================= */
+
+    .hud {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      background: rgba(0,0,0,0.4);
+      padding: 15px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .hud h1 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: #00ffff;
+    }
+
+    .score {
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+
+    .health-bar {
+      width: 220px;
+      height: 20px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.1);
+      margin-top: 10px;
+    }
+
+    .health-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #00ffaa);
+      transition: width 0.3s;
+    }
+
+    /* ================= BUTTON ================= */
+
+    .controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      gap: 15px;
+    }
+
+    button {
+      padding: 15px 25px;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 16px;
+      color: white;
+      background: linear-gradient(45deg, #0077ff, #00ffff);
+      transition: 0.3s;
+      box-shadow: 0 0 20px rgba(0,255,255,0.5);
+    }
+
+    button:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 0 30px rgba(0,255,255,1);
+    }
+
+    /* ================= GAME OVER ================= */
+
+    .game-over {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.5s;
+    }
+
+    .game-over.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .game-over h2 {
+      font-size: 70px;
+      color: #ff004c;
+      margin-bottom: 20px;
+      text-shadow: 0 0 20px #ff004c;
+    }
+
+    .game-over p {
+      font-size: 25px;
+      margin-bottom: 20px;
+    }
+
+    /* ================= RESPONSIVE ================= */
+
+    @media(max-width:768px) {
+      .player {
+        width: 60px;
+        height: 60px;
+      }
+
+      .hud {
+        transform: scale(0.9);
+        transform-origin: top left;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="world">
+
+    <div class="grid"></div>
+    <div class="stars" id="stars"></div>
+
+    <div class="hud">
+      <h1>⚡ Cyber Survival</h1>
+      <div class="score">Score: <span id="score">0</span></div>
+      <div class="score">Enemy: <span id="enemyCount">0</span></div>
+
+      <div class="health-bar">
+        <div class="health-fill" id="healthFill"></div>
+      </div>
+    </div>
+
+    <div class="player" id="player"></div>
+
+    <div class="controls">
+      <button onclick="spawnEnemies()">Spawn Enemy</button>
+      <button onclick="boostMode()">Boost Mode</button>
+      <button onclick="clearEnemies()">Destroy All</button>
+    </div>
+
+    <div class="game-over" id="gameOver">
+      <h2>GAME OVER</h2>
+      <p id="finalScore"></p>
+      <button onclick="restartGame()">Restart</button>
+    </div>
+
+  </div>
+
+  <script>
+    const player = document.getElementById('player');
+    const stars = document.getElementById('stars');
+    const scoreText = document.getElementById('score');
+    const enemyCountText = document.getElementById('enemyCount');
+    const healthFill = document.getElementById('healthFill');
+    const gameOver = document.getElementById('gameOver');
+    const finalScore = document.getElementById('finalScore');
+
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+
+    let score = 0;
+    let health = 100;
+    let boost = false;
+
+    // ================= STARS =================
+
+    for (let i = 0; i < 200; i++) {
+      const star = document.createElement('div');
+      star.classList.add('star');
+
+      star.style.left = Math.random() * window.innerWidth + 'px';
+      star.style.top = Math.random() * window.innerHeight + 'px';
+
+      star.style.animationDuration = 1 + Math.random() * 5 + 's';
+
+      stars.appendChild(star);
+    }
+
+    // ================= PLAYER MOVE =================
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+
+      player.style.left = mouseX + 'px';
+      player.style.top = mouseY + 'px';
+    });
+
+    // ================= PARTICLE EFFECT =================
+
+    document.addEventListener('click', (e) => {
+      createExplosion(e.clientX, e.clientY);
+      score += 5;
+      updateUI();
+    });
+
+    function createExplosion(x, y) {
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+
+        particle.classList.add('particle');
+
+        const size = Math.random() * 12 + 5;
+
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+
+        particle.style.left = x + 'px';
+        particle.style.top = y + 'px';
+
+        particle.style.background = `hsl(${Math.random() * 360},100%,60%)`;
+
+        particle.style.setProperty('--x', `${(Math.random() - 0.5) * 400}px`);
+        particle.style.setProperty('--y', `${(Math.random() - 0.5) * 400}px`);
+
+        document.body.appendChild(particle);
+
+        setTimeout(() => {
+          particle.remove();
+        }, 1000);
+      }
+    }
+
+    // ================= ENEMY SYSTEM =================
+
+    function spawnEnemies() {
+      for (let i = 0; i < 5; i++) {
+        createEnemy();
+      }
+    }
+
+    function createEnemy() {
+      const enemy = document.createElement('div');
+      enemy.classList.add('enemy');
+
+      let x = Math.random() * (window.innerWidth - 50);
+      let y = Math.random() * (window.innerHeight - 50);
+
+      enemy.style.left = x + 'px';
+      enemy.style.top = y + 'px';
+
+      document.body.appendChild(enemy);
+
+      enemyCountText.innerText = document.querySelectorAll('.enemy').length;
+
+      const interval = setInterval(() => {
+        const px = player.offsetLeft;
+        const py = player.offsetTop;
+
+        x += (px - x) * 0.01;
+        y += (py - y) * 0.01;
+
+        enemy.style.left = x + 'px';
+        enemy.style.top = y + 'px';
+
+        const dx = px - x;
+        const dy = py - y;
+
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < 60) {
+          if (!boost) {
+            health -= 1;
+            updateUI();
+          }
+
+          createExplosion(px, py);
+        }
+
+        if (health <= 0) {
+          clearInterval(interval);
+          endGame();
+        }
+
+      }, 16);
+
+      enemy.addEventListener('click', () => {
+        createExplosion(x, y);
+        score += 20;
+        updateUI();
+        enemy.remove();
+        clearInterval(interval);
+        enemyCountText.innerText = document.querySelectorAll('.enemy').length;
+      });
+    }
+
+    // ================= BOOST MODE =================
+
+    function boostMode() {
+      boost = true;
+
+      player.style.transform = 'translate(-50%, -50%) scale(1.5) rotate(360deg)';
+      player.style.boxShadow = '0 0 50px yellow';
+
+      setTimeout(() => {
+        boost = false;
+        player.style.transform = 'translate(-50%, -50%) scale(1)';
+        player.style.boxShadow = '0 0 20px cyan';
+      }, 4000);
+    }
+
+    // ================= CLEAR =================
+
+    function clearEnemies() {
+      document.querySelectorAll('.enemy').forEach(enemy => {
+        createExplosion(enemy.offsetLeft, enemy.offsetTop);
+        enemy.remove();
+      });
+
+      score += 100;
+      updateUI();
+
+      enemyCountText.innerText = 0;
+    }
+
+    // ================= UI =================
+
+    function updateUI() {
+      scoreText.innerText = score;
+      healthFill.style.width = health + '%';
+    }
+
+    // ================= GAME OVER =================
+
+    function endGame() {
+      gameOver.classList.add('active');
+      finalScore.innerText = 'Final Score: ' + score;
+    }
+
+    function restartGame() {
+      location.reload();
+    }
+
+    // ================= AUTO ENEMY =================
+
+    setInterval(() => {
+      createEnemy();
+    }, 3000);
+
+  </script>
+
+</body>
+</html>
